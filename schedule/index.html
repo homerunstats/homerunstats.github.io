@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta property="og:title" content="Team schedule">
+<meta property="og:description" content="Open it in HomeRun Stats">
+<title>Team schedule · HomeRun Stats</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F2F2F7;color:#1C1C1E;font:17px/1.45 -apple-system,system-ui,Roboto,sans-serif}
+main{width:min(340px,calc(100vw - 48px));text-align:center}
+h1{font-size:28px;letter-spacing:-.5px;line-height:1.15;margin:0 0 8px;overflow-wrap:anywhere}
+p{margin:0 0 24px;color:#636366}
+a{display:block;padding:15px 20px;border-radius:14px;font-weight:600;text-decoration:none;margin-bottom:10px}
+#open{background:#0A2A66;color:#fff}#get{background:#E3E3E8;color:#1C1C1E}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1 id="team"></h1>
+<p id="text"></p>
+<a id="open" hidden></a>
+<a id="get" hidden></a>
+</main>
+<script>
+// Hands a schedule link to the app. The schedule is after the # and never leaves the phone.
+var APP_STORE = ''; // https://apps.apple.com/app/id... once the app is listed
+var WORDS = {
+  en: ['Team schedule', 'Open the schedule in the HomeRun Stats app.', 'Open in HomeRun Stats', 'Get the app', 'This link is incomplete. Ask for it again.'],
+  es: ['Calendario del equipo', 'Abre el calendario en la app HomeRun Stats.', 'Abrir en HomeRun Stats', 'Descargar la app', 'Este enlace está incompleto. Pídelo otra vez.'],
+  fr: ['Calendrier de l’équipe', 'Ouvrez le calendrier dans l’application HomeRun Stats.', 'Ouvrir dans HomeRun Stats', 'Obtenir l’application', 'Ce lien est incomplet. Demandez-le de nouveau.'],
+  pap: ['Kalènder di tim', 'Habri e kalènder den e app HomeRun Stats.', 'Habri den HomeRun Stats', 'Baha e app', 'E link aki no ta kompleto. Pidi esaki atrobe.']
+};
+function show() {
+  var lang = (navigator.language || 'en').toLowerCase().split('-')[0];
+  var w = WORDS[lang] || WORDS.en;
+  var $ = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = WORDS[lang] ? lang : 'en';
+  var code = (/^#s=([A-Za-z0-9_-]+)$/.exec(location.hash) || [])[1];
+  var team = '';
+  try {
+    var bytes = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+    team = String(JSON.parse(new TextDecoder().decode(bytes))[2]).slice(0, 80);
+  } catch (e) { code = ''; }
+  $('team').textContent = team || w[0];
+  $('text').textContent = code ? w[1] : w[4];
+  $('open').textContent = w[2];
+  $('open').hidden = !code;
+  if (code) $('open').href = 'homerunstats://schedule/' + code;
+  $('get').textContent = w[3];
+  $('get').hidden = !APP_STORE;
+  if (APP_STORE) $('get').href = APP_STORE;
+}
+window.addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
